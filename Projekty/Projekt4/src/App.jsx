@@ -6,12 +6,11 @@ import './App.css'
 
 import { Routes, Route, Link } from 'react-router-dom'
 import { wydarzenia } from './wydarzenia.js'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 
 const MIASTA = [...new Set(wydarzenia.map(w => w.miasto))]
 
 function ListaWydarzenPage() {
-
   const [aktywneMiasta, setAktywneMiasta] = useState(MIASTA)
 
   function przelaczMiasto(miasto) {
@@ -21,6 +20,7 @@ function ListaWydarzenPage() {
         : [...aktywne, miasto]
     )
   }
+
   const widoczne = wydarzenia.filter(w => aktywneMiasta.includes(w.miasto))
 
   return (
@@ -64,9 +64,28 @@ function ListaWydarzenPage() {
     </div>
   )
 }
+
 function SzczegolyWydarzeniaPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
   const wydarzenie = wydarzenia.find(w => w.id === Number(id))
+
+  if (!wydarzenie) {
+    return (
+      <div className="container mt-4">
+        <div className="alert alert-warning">
+          Nie znaleziono wydarzenia o numerze {id}
+        </div>
+        <button
+          type="button"
+          className="btn btn-outline-secondary"
+          onClick={() => navigate(-1)}
+        >
+          Wstecz
+        </button>
+      </div>
+    )
+  }
 
   return (
     <div className="container mt-4">
@@ -74,6 +93,21 @@ function SzczegolyWydarzeniaPage() {
       <p>Miasto: {wydarzenie.miasto}</p>
       <p>Data: {wydarzenie.data}</p>
       <p>Cena: {wydarzenie.cena === 0 ? 'Wstęp wolny' : `${wydarzenie.cena} zł`}</p>
+      <button
+        type="button"
+        className="btn btn-outline-secondary"
+        onClick={() => navigate(-1)}
+      >
+        Wstecz
+      </button>
+    </div>
+  )
+}
+function NotFoundPage() {
+  return (
+    <div className="container mt-4">
+      <h1>Nie ma takiej strony</h1>
+      <Link to="/">Wróć do listy</Link>
     </div>
   )
 }
@@ -84,7 +118,7 @@ function App() {
     <Routes>
       <Route path="/" element={<ListaWydarzenPage />} />
       <Route path="/wydarzenie/:id" element={<SzczegolyWydarzeniaPage />} />
-    </Routes>
+      <Route path="*" element={<NotFoundPage />} />    </Routes>
   )
 }
 
